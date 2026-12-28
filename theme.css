@@ -1,0 +1,46 @@
+/* TindaTrack theme: warm paper, ink and market green. Works offline. */
+:root:root{--bg:#f3efe6;--surface:#fffdf8;--ink:#201e1a;--muted:#7a746a;--line:#ddd5c5;--brand:#1f5c45;--brand-soft:#e4ede4;
+    --green:#1f5c45;--green-soft:#e4ede4;--amber:#a8660f;--amber-soft:#f6ead3;--red:#b4432b;--red-soft:#f5e1da;--radius:6px}
+  html body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+  html body h1,html body h2,html body .brand-name,html body .stat-value,html body summary{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
+  html body h1{font-size:34px}
+  html body .sidebar{background:#1d2b24;border:0;color:#e9e4d8}
+  html body .sidebar .menu a{color:#c9d1c7;border-radius:4px}
+  html body .sidebar .menu a:hover{background:#2a3b32;color:#fff}
+  html body .sidebar .menu a.active{background:#f3efe6;color:#1d2b24}
+  html body .sidebar .brand-sub,html body .sidebar .nav-label{color:#8d9c90}
+  html body .sidebar .brand-logo{background:#e0a33a;color:#1d2b24;border-radius:4px;font-family:Georgia,serif}
+  html body .sidebar .logout{color:#f0a48f}
+  html body .sidebar .logout:hover{background:#2a3b32}
+  html body .panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:none}
+  html body .stats{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  html body .stats>.panel{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent}
+  html body .stats>.panel:last-child{border-right:0}
+  html body .stats .stat-icon{display:none}
+  html body .stat-label{font-size:13px;color:var(--muted)}
+  html body .stat-value{font-size:38px;line-height:1.15}
+  html body .user-chip{background:transparent;border-color:var(--line);border-radius:4px}
+  html body .avatar,html body .user-chip>:first-child{background:#1d2b24;border-radius:4px}
+  html body .t-btn,html body .t-input,html body .t-select,html body button{border-radius:4px}
+  html body .t-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+  html body .t-btn:hover{border-color:var(--ink)}
+  html body .t-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  html body .t-btn.danger{color:var(--red)}
+  html body .t-input,html body .t-select{background:#fff;border:1px solid var(--line)}
+  html body .t-table th{border-bottom:2px solid var(--ink);color:var(--ink);text-transform:none;letter-spacing:0;font-size:13px}
+  html body .t-table td{border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  html body .t-table tbody tr:hover{background:#f7f2e6}
+  html body .badge-pill,html body .t-badge{border-radius:3px}
+  html body #inventory-drop{background:#faf6ec!important;border:1px dashed #b7ad98!important;border-radius:4px!important}
+  html body .card{border:1px solid var(--line);border-radius:6px;box-shadow:none;background:var(--surface)}
+  html body .drop{background:#faf6ec;border:1px dashed #b7ad98;border-radius:4px}
+  html body .drop.ready{background:var(--green-soft);border:1px solid var(--brand)}
+  html body .icon,html body .ready .icon{background:var(--brand);box-shadow:none;border-radius:4px}
+  html body .card button:not(:disabled),html body .btn{background:var(--brand);border-radius:4px}
+  html body a.link,html body .back,html body main a:not(.btn):not(.t-btn){color:var(--brand)}
+  @media(max-width:1100px){html body .stats>.panel{border-bottom:1px solid var(--line)}}
+  
+  /* Logo: a small sari-sari storefront in place of the letter */
+  html body .sidebar .brand-logo{font-size:0;color:transparent;background:#e0a33a url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2040%27%20fill%3D%27none%27%20stroke%3D%27%231d2b24%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M11%209h18l4%208H7z%27/%3E%3Cpath%20fill%3D%27%231d2b24%27%20d%3D%27M7%2017a4.33%204.33%200%200%200%208.67%200zM15.67%2017a4.33%204.33%200%200%200%208.66%200zM24.33%2017a4.33%204.33%200%200%200%208.67%200z%27/%3E%3Cpath%20d%3D%27M10%2022v10h20V22M17%2032v-6h6v6%27/%3E%3C/svg%3E") center/34px no-repeat;width:44px;height:44px;flex:none;border-radius:6px}
+  html body .t-pos{color:var(--red);font-weight:600}
+  html body .t-zero{color:var(--green)}

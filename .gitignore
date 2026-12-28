@@ -1,0 +1,8 @@
+excel_archive/
+php/storage/
+*.xlsx
+*.log
+fix.php
+generate_hash.php
+setup_accounts.php
+node_modules/
