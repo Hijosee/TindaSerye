@@ -250,6 +250,7 @@ function tt_header(string $title, string $active, string $subtitle = ''): void
         'inventory' => ['inventory.php', 'Inventory', '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'],
         'upload'    => ['upload.php', 'Upload sales', '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'],
         'archive'   => ['archive.php', 'Excel archive', '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>'],
+        'costs'     => ['costs.php', 'Cost prices', '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
         'utang'     => ['utang.php', 'Utang', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
     ];
     ?>

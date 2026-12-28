@@ -30,8 +30,8 @@ $monthEnd = $last->modify('last day of this month');
 function totals(PDO $pdo, DateTimeImmutable $from, DateTimeImmutable $to): array
 {
     $q = $pdo->prepare('SELECT COALESCE(SUM(amount), 0) AS sales,
-        SUM(amount - quantity * cost_each) AS profit,
-        COUNT(*) - COUNT(cost_each) AS missing
+        SUM(amount - quantity * ' . SALE_COST . ') AS profit,
+        COUNT(*) - COUNT(' . SALE_COST . ') AS missing
         FROM sales WHERE sale_date BETWEEN ? AND ?');
     $q->execute([$from->format('Y-m-d'), $to->format('Y-m-d')]);
     $r = $q->fetch(PDO::FETCH_ASSOC);
@@ -308,6 +308,10 @@ $cards = [
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg>
                 Excel archive
             </a>
+            <a href="costs.php">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+                Cost prices
+            </a>
             <a href="utang.php">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 Utang
@@ -337,7 +341,7 @@ $cards = [
             <?php tt_account_menu(); ?>
         </div>
 
-        <p class="panel-sub" style="margin-bottom:14px;">Latest week: <?= e($range) ?><?= $week['profit'] === null ? '. Profit needs a "Cost per piece" column in your Excel.' : '' ?></p>
+        <p class="panel-sub" style="margin-bottom:14px;">Latest week: <?= e($range) ?><?php if ($week['profit'] === null || $month['profit'] === null): ?>. <a class="link" href="costs.php">Set your usual profit</a><?php endif; ?><?php $margin = $pdo->query("SELECT value FROM store_settings WHERE name = 'margin'")->fetchColumn(); if ($margin !== false): ?>. Profit is an estimate at <?= (float)$margin ?>% of sales.<?php endif; ?></p>
 
         <section class="grid stats">
             <?php foreach ($cards as $label => $value): ?>

@@ -12,27 +12,50 @@ const SAME_ITEMS = [
 
 function item_name(string $name): string
 {
-    return SAME_ITEMS[mb_strtolower(trim($name))] ?? trim($name);
+    $name = trim(preg_replace('/\s+/u', ' ', $name));
+    $key = mb_strtolower($name);
+    return $GLOBALS['item_aliases'][$key] ?? SAME_ITEMS[$key] ?? $name;
 }
 
-/** Applies SAME_ITEMS to sales and products that were saved earlier. */
+/** Ignores capitals, spaces, punctuation and a final "s": "Super stick" = "superstick" = "Super Sticks". */
+function name_key(string $name): string
+{
+    return preg_replace('/s$/', '', preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name)));
+}
+
+/** Renames one item in the saved sales and hides its extra product. */
+function merge_item(PDO $pdo, string $old, string $new): void
+{
+    $pdo->prepare('UPDATE sales SET item = ? WHERE LOWER(TRIM(item)) = ?')->execute([$new, mb_strtolower($old)]);
+    if (mb_strtolower($old) === mb_strtolower($new)) return;
+    $find = $pdo->prepare('SELECT id FROM products WHERE LOWER(name) = ? AND is_active = 1 LIMIT 1');
+    $find->execute([mb_strtolower($old)]);
+    $id = $find->fetchColumn();
+    if (!$id) return;
+    $find->execute([mb_strtolower($new)]);
+    if (!$find->fetchColumn()) {
+        $pdo->prepare('UPDATE products SET name = ? WHERE id = ?')->execute([$new, $id]);
+    } else {
+        // Hide the extra copy only if it has no stock history of its own
+        $pdo->prepare('UPDATE products SET is_active = 0 WHERE id = ?
+            AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id = ?)')->execute([$id, $id]);
+    }
+}
+
+/** Cleans up repeated names automatically: your renames first, then near-identical spellings. */
 function merge_same_items(PDO $pdo): void
 {
-    $sales = $pdo->prepare('UPDATE sales SET item = ? WHERE LOWER(TRIM(item)) = ?');
-    $find = $pdo->prepare('SELECT id FROM products WHERE LOWER(name) = ? AND is_active = 1 LIMIT 1');
-    foreach (SAME_ITEMS as $other => $keep) {
-        $sales->execute([$keep, $other]);
-        $find->execute([$other]);
-        $old = $find->fetchColumn();
-        if (!$old) continue;
-        $find->execute([mb_strtolower($keep)]);
-        if (!$find->fetchColumn()) {
-            $pdo->prepare('UPDATE products SET name = ? WHERE id = ?')->execute([$keep, $old]);
-        } else {
-            // Hide the extra copy only if it has no stock history of its own
-            $pdo->prepare('UPDATE products SET is_active = 0 WHERE id = ?
-                AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id = ?)')->execute([$old, $old]);
-        }
+    $GLOBALS['item_aliases'] = [];
+    foreach ($pdo->query('SELECT old_name, new_name FROM item_aliases')->fetchAll(PDO::FETCH_NUM) as [$old, $new]) {
+        $GLOBALS['item_aliases'][mb_strtolower($old)] = $new;
+    }
+    $names = $pdo->query('SELECT MIN(item) FROM sales GROUP BY item ORDER BY COUNT(*) DESC, MIN(item)')->fetchAll(PDO::FETCH_COLUMN);
+    $keep = [];
+    foreach ($names as $name) {
+        $new = item_name($name);
+        $key = name_key($new);
+        if ($key !== '') $new = $keep[$key] ??= $new; // the most used spelling wins
+        if ($new !== $name) merge_item($pdo, $name, $new);
     }
 }
 
@@ -49,6 +72,14 @@ function sales_tables(PDO $pdo): void
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     $pdo->exec('CREATE TABLE IF NOT EXISTS low_stock_list (
         item VARCHAR(150) NOT NULL PRIMARY KEY
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS item_aliases (
+        old_name VARCHAR(150) NOT NULL PRIMARY KEY,
+        new_name VARCHAR(150) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS store_settings (
+        name VARCHAR(40) NOT NULL PRIMARY KEY,
+        value DECIMAL(10,2) NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     merge_same_items($pdo);
 }
@@ -281,3 +312,13 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 HTML;
 }
+
+/**
+ * Cost of one piece for a sales line: the Excel value, then the product's cost price,
+ * then an estimate from your usual profit percentage.
+ */
+const SALE_COST = 'COALESCE(sales.cost_each, (SELECT NULLIF(p.cost_price, 0) FROM products p
+    WHERE LOWER(CONVERT(p.name USING utf8mb4)) COLLATE utf8mb4_general_ci
+        = LOWER(CONVERT(LEFT(sales.item, 120) USING utf8mb4)) COLLATE utf8mb4_general_ci
+    ORDER BY p.is_active DESC, p.id LIMIT 1),
+    (SELECT sales.amount / NULLIF(sales.quantity, 0) * (1 - st.value / 100) FROM store_settings st WHERE st.name = \'margin\'))';

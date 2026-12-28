@@ -50,7 +50,7 @@ if (isset($_GET['json'])) {
     exit;
 }
 
-$p = $pdo->query('SELECT SUM(amount - quantity * cost_each) AS profit, COUNT(*) - COUNT(cost_each) AS missing FROM sales')->fetch(PDO::FETCH_ASSOC);
+$p = $pdo->query('SELECT SUM(amount - quantity * ' . SALE_COST . ') AS profit, COUNT(*) - COUNT(' . SALE_COST . ') AS missing FROM sales')->fetch(PDO::FETCH_ASSOC);
 $profit = (int)$p['missing'] === 0 && $p['profit'] !== null ? (float)$p['profit'] : null;
 $taken = (float)array_sum($totals);
 $money = static fn(float $n): string => ($n < 0 ? '−' : '') . '₱' . number_format(abs($n), 2);
@@ -64,7 +64,7 @@ theme_extras();
     <div class="panel"><div class="stat-label">Taken by admins</div><div class="stat-value"><?= $money($taken) ?></div></div>
     <div class="panel"><div class="stat-label">Profit left</div><div class="stat-value"><?= $profit === null ? '—' : $money($profit - $taken) ?></div></div>
 </section>
-<?php if ($profit === null): ?><p>Profit appears once every sales line in your Excel has a "Cost per piece".</p><?php endif; ?>
+<?php if ($profit === null): ?><p>Profit appears once every item sold has a cost. <a href="costs.php">Add cost prices</a></p><?php endif; ?>
 
 <section class="grid stats" style="grid-template-columns:repeat(<?= max(1, count($totals)) ?>,1fr);margin-top:20px">
     <?php foreach ($totals as $name => $sum): ?>
