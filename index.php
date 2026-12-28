@@ -1,5 +1,4 @@
 <?php
-declare(strict_types=1);
 
 // Include the authentication and configuration files
 require_once __DIR__ . '/php/includes/auth.php';
@@ -101,7 +100,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   .first { margin: 16px 0 0; text-align: center; font-size: 14px; }
   .first a { color: #1f5c45; }
   @media (min-width: 1000px) { .card { margin: auto 6vw auto auto; } }
-  @media (max-width: 999px) { .scene { opacity: .45; } body { background: #1d2b24; } }
+  @media (max-width: 999px) {
+    body { background: #1d2b24; }
+    .shade { display: none; }
+    /* Store on top, sign-in box below it */
+    .scene { position: static; display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+    .wrap { position: static; padding: 0 14px 24px; overflow: visible; }
+    .card { margin: 0 auto; }
+    .head { display: none; }
+    .body { padding: 22px 20px 24px; }
+    input:not([type=hidden]) { font-size: 16px; min-height: 48px; }
+    .submit { min-height: 50px; }
+  }
+  @media (max-width: 999px) and (orientation: landscape) { .scene { display: none; } .wrap { padding-top: 20px; } }
 </style>
 </head>
 <body>
@@ -128,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form method="post" action="index.php">
           <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['login_csrf'], ENT_QUOTES, 'UTF-8') ?>">
           <label for="username">Username</label>
-          <div class="field"><input id="username" name="username" autocomplete="username" required autofocus></div>
+          <div class="field"><input id="username" name="username" autocomplete="username" required></div>
           <label for="password">Password</label>
           <div class="field">
             <input type="password" id="password" name="password" autocomplete="current-password" required>
@@ -136,13 +147,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
           <button class="submit" type="submit">Sign in</button>
         </form>
-        <?php if (!$hasUsers): ?>
-          <p class="first">First time here? <a href="register.php">Create the first account</a></p>
-        <?php endif; ?>
       </div>
     </section>
   </main>
   <script>
+    // On small screens, zoom the drawing in on the store
+    const scene = document.querySelector('.scene'), small = window.matchMedia('(max-width: 999px)');
+    const frame = () => scene.setAttribute('viewBox', small.matches ? '30 90 880 730' : '0 60 1440 800');
+    small.addEventListener('change', frame);
+    frame();
+
     const peek = document.getElementById('peek'), pass = document.getElementById('password');
     peek.addEventListener('click', () => {
       const show = pass.type === 'password';
