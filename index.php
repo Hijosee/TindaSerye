@@ -68,125 +68,96 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | TindaTrack</title>
-  <link rel="stylesheet" href="php/public/assets/bootstrap.min.css">
-  <style>
-    body {
-      min-height: 100vh;
-      background: #f3f0fb;
-      color: #24213a;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .screen {
-      min-height: 100vh;
-      padding: 28px;
-    }
-    .brand {
-      font-weight: 750;
-      color: #33215c;
-      font-size: 1.35rem;
-    }
-    .hero {
-      margin: 12vh auto 0;
-      max-width: 850px;
-      background: white;
-      border-radius: 24px;
-      padding: 56px;
-      box-shadow: 0 20px 70px #37256816;
-    }
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.6rem);
-      font-weight: 750;
-    }
-    .hero p {
-      color: #77728a;
-      max-width: 560px;
-    }
-    .modal-backdrop.show {
-      opacity: .55;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-    }
-    .login-modal {
-      display: block;
-      background: transparent;
-      overflow-y: auto;
-    }
-    .login-modal .modal-dialog {
-      max-width: 440px;
-      min-height: calc(100% - 2rem);
-      display: flex;
-      align-items: center;
-      margin: 1rem auto;
-    }
-    .login-card {
-      width: 100%;
-      border: 0;
-      border-radius: 18px;
-      box-shadow: 0 24px 80px #17112655;
-    }
-    .login-card .card-body {
-      padding: 2rem;
-    }
-    .login-card h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-    }
-    .login-card .form-label {
-      font-weight: 600;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | TindaTrack</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #f3efe6; color: #201e1a; font-family: "Segoe UI", system-ui, sans-serif; }
+  .backdrop { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; filter: blur(4px); user-select: none; }
+  .side { background: #1d2b24; }
+  .ghost { padding: 40px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 90px 300px; gap: 20px; align-content: start; }
+  .ghost i { background: #fffdf8; border: 1px solid #ddd5c5; border-radius: 6px; }
+  .ghost i:nth-child(4) { grid-column: span 2; }
+  .shade { position: fixed; inset: 0; background: rgba(29, 43, 36, .55); }
+  .wrap { position: fixed; inset: 0; overflow-y: auto; display: flex; padding: 20px; }
+  .card { width: 100%; max-width: 410px; margin: auto; background: #fffdf8; border: 1px solid #ddd5c5; border-radius: 6px;
+    overflow: hidden; box-shadow: 0 24px 60px rgba(10, 20, 15, .35); animation: enter .5s ease; }
+  @keyframes enter { from { opacity: 0; transform: translateY(16px); } }
+  .head { display: flex; align-items: center; gap: 14px; padding: 22px 32px; background: #1d2b24; color: #e9e4d8; }
+  .logo { width: 46px; height: 46px; border-radius: 6px; background: #e0a33a; display: grid; place-items: center; }
+  .name { font: 22px Georgia, serif; }
+  .tag { font-size: 12px; color: #8d9c90; }
+  .body { padding: 28px 32px 32px; }
+  h1 { margin: 0; font: 400 28px Georgia, serif; }
+  .sub { margin: 6px 0 22px; color: #7a746a; font-size: 14px; }
+  label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+  .field { position: relative; margin-bottom: 16px; }
+  input:not([type=hidden]) { width: 100%; padding: 12px 14px; font: 15px inherit; font-family: inherit; background: #fff;
+    border: 1px solid #ddd5c5; border-radius: 4px; color: inherit; }
+  input:focus { outline: 2px solid #1f5c45; outline-offset: 1px; border-color: #1f5c45; }
+  #password { padding-right: 68px; }
+  .peek { position: absolute; right: 6px; top: 6px; bottom: 6px; border: 0; background: none; color: #1f5c45;
+    font: 600 13px inherit; cursor: pointer; }
+  .submit { width: 100%; margin-top: 6px; padding: 13px; border: 0; border-radius: 4px; background: #1f5c45; color: #fff;
+    font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  .submit:hover { background: #174736; }
+  .alert { margin-bottom: 16px; padding: 11px 14px; border-radius: 4px; background: #f5e1da; color: #8f301d; font-size: 14px; }
+  .first { margin: 16px 0 0; text-align: center; font-size: 14px; }
+  .first a { color: #1f5c45; }
+  @media (max-width: 700px) { .backdrop { grid-template-columns: 1fr; } .side { display: none; } }
+</style>
 </head>
 <body>
-  <main class="screen" aria-hidden="true" inert>
-    <div class="container">
-      <div class="brand">TindaTrack</div>
-      <section class="hero">
-        <p class="text-uppercase small fw-bold text-primary">Store inventory</p>
-        <h1>Products &amp; stock, in sync.</h1>
-        <p>Track products, stock levels, and every movement in one simple place.</p>
-        <div class="mt-4">
-          <span class="badge text-bg-light p-3 me-2">Inventory</span>
-          <span class="badge text-bg-light p-3">Stock ledger</span>
-        </div>
-      </section>
-    </div>
-  </main>
-  <div class="modal-backdrop fade show" aria-hidden="true"></div>
-
-  <div class="modal fade show login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-    <div class="modal-dialog">
-      <section class="modal-content card login-card">
-        <div class="card-body">
-          <div class="small text-uppercase fw-bold text-primary mb-2">TindaTrack</div>
-          <h1 id="login-title">Sign in to your account</h1>
-          <p class="text-secondary mb-4">Enter your username and password to continue.</p>
-          <?php if ($dbError !== ''): ?>
-            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8') ?></div>
-          <?php endif; ?>
-          <?php if ($error !== ''): ?>
-            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
-          <?php endif; ?>
-          <form method="post" action="index.php">
-            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['login_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-            <div class="mb-3">
-              <label class="form-label" for="username">Username</label>
-              <input class="form-control form-control-lg" id="username" name="username" autocomplete="username" required autofocus>
-            </div>
-            <div class="mb-4">
-              <label class="form-label" for="password">Password</label>
-              <input class="form-control form-control-lg" type="password" id="password" name="password" autocomplete="current-password" required>
-            </div>
-            <button class="btn btn-primary btn-lg w-100" type="submit">Sign in</button>
-          </form>
-          <?php if (!$hasUsers): ?>
-            <p class="text-center mt-3 mb-0">First time here? <a href="register.php">Create the first account</a></p>
-          <?php endif; ?>
-        </div>
-      </section>
-    </div>
+  <!-- Decorative outline of the dashboard behind the sign-in box -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="side"></div>
+    <div class="ghost"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
+  <div class="shade"></div>
+
+  <main class="wrap">
+    <section class="card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <div class="head">
+        <div class="logo">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 9h18l4 8H7z"/><path fill="#1d2b24" d="M7 17a4.33 4.33 0 0 0 8.67 0zM15.67 17a4.33 4.33 0 0 0 8.66 0zM24.33 17a4.33 4.33 0 0 0 8.67 0z"/><path d="M10 22v10h20V22M17 32v-6h6v6"/></svg>
+        </div>
+        <div><div class="name">TindaTrack</div><div class="tag">Sari-sari store</div></div>
+      </div>
+      <div class="body">
+        <h1 id="login-title">Sign in</h1>
+        <p class="sub">Enter your username and password to continue.</p>
+        <?php if ($dbError !== ''): ?>
+          <div class="alert" role="alert"><?= htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
+        <?php if ($error !== ''): ?>
+          <div class="alert" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
+        <form method="post" action="index.php">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['login_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+          <label for="username">Username</label>
+          <div class="field"><input id="username" name="username" autocomplete="username" required autofocus></div>
+          <label for="password">Password</label>
+          <div class="field">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="peek" id="peek" aria-pressed="false">Show</button>
+          </div>
+          <button class="submit" type="submit">Sign in</button>
+        </form>
+        <?php if (!$hasUsers): ?>
+          <p class="first">First time here? <a href="register.php">Create the first account</a></p>
+        <?php endif; ?>
+      </div>
+    </section>
+  </main>
+  <script>
+    const peek = document.getElementById('peek'), pass = document.getElementById('password');
+    peek.addEventListener('click', () => {
+      const show = pass.type === 'password';
+      pass.type = show ? 'text' : 'password';
+      peek.textContent = show ? 'Hide' : 'Show';
+      peek.setAttribute('aria-pressed', show);
+    });
+  </script>
 </body>
 </html>
